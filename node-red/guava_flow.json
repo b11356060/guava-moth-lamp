@@ -1,0 +1,1160 @@
+[
+  {
+    "id": "tab_guava",
+    "type": "tab",
+    "label": "芭樂園驅蛾裝置",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "broker1",
+    "type": "mqtt-broker",
+    "name": "HiveMQ 公用伺服器",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "ui_base",
+    "type": "ui-base",
+    "name": "芭樂園",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "ui_theme",
+    "type": "ui-theme",
+    "name": "芭樂綠",
+    "colors": {
+      "surface": "#1f4d3a",
+      "primary": "#2f7a4f",
+      "bgPage": "#f4f8f2",
+      "groupBg": "#ffffff",
+      "groupOutline": "#c9dcc3"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "8px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "ui_page",
+    "type": "ui-page",
+    "name": "芭樂園監控",
+    "ui": "ui_base",
+    "path": "/guava",
+    "icon": "leaf",
+    "layout": "grid",
+    "theme": "ui_theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g_now",
+    "type": "ui-group",
+    "name": "即時數值",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_lamp",
+    "type": "ui-group",
+    "name": "燈的狀態與控制",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_chart",
+    "type": "ui-group",
+    "name": "光照與土壤變化",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_sun",
+    "type": "ui-group",
+    "name": "日落比對（程式 vs 氣象署）",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 4,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_event",
+    "type": "ui-group",
+    "name": "事件紀錄",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 5,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "c1",
+    "type": "comment",
+    "z": "tab_guava",
+    "name": "① 即時感測數值（裝置每 3 秒傳一筆）",
+    "info": "",
+    "x": 200,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "mq_sensor",
+    "type": "mqtt in",
+    "z": "tab_guava",
+    "name": "",
+    "topic": "guava7/sensor",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker1",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 120,
+    "wires": [
+      [
+        "fn_split"
+      ]
+    ]
+  },
+  {
+    "id": "fn_split",
+    "type": "function",
+    "z": "tab_guava",
+    "name": "拆開各項數值",
+    "func": "const d = msg.payload;\nconst chartLight = { topic: \"環境光\", payload: d.light };\nconst chartSoil  = { topic: \"土壤\", payload: d.soil };\nconst modeName = { AUTO: \"自動\", MAN: \"手動\", BAK: \"備援（感測器異常）\" }[d.mode] || d.mode;\nreturn [\n  { payload: d.light },\n  { payload: d.soil },\n  { payload: d.temp },\n  { payload: d.hum },\n  { payload: d.lamp ? \"開啟 💡\" : \"關閉\" },\n  { payload: modeName },\n  [chartLight, chartSoil],\n  { payload: d.time }\n];",
+    "outputs": 8,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 120,
+    "wires": [
+      [
+        "g_light"
+      ],
+      [
+        "g_soil"
+      ],
+      [
+        "t_temp"
+      ],
+      [
+        "t_hum"
+      ],
+      [
+        "t_lamp"
+      ],
+      [
+        "t_mode"
+      ],
+      [
+        "ch_main"
+      ],
+      [
+        "t_time"
+      ]
+    ]
+  },
+  {
+    "id": "g_light",
+    "type": "ui-gauge",
+    "z": "tab_guava",
+    "name": "",
+    "group": "g_now",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "環境光（越大越暗）",
+    "units": "",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#f2c94c"
+      },
+      {
+        "from": "650",
+        "color": "#5fa777"
+      },
+      {
+        "from": "800",
+        "color": "#1f4d3a"
+      }
+    ],
+    "min": 0,
+    "max": "1023",
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 640,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "g_soil",
+    "type": "ui-gauge",
+    "z": "tab_guava",
+    "name": "",
+    "group": "g_now",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "土壤（越大越乾）",
+    "units": "",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#2f80ed"
+      },
+      {
+        "from": "850",
+        "color": "#f2c94c"
+      },
+      {
+        "from": "900",
+        "color": "#eb5757"
+      }
+    ],
+    "min": 0,
+    "max": "1023",
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 640,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "t_temp",
+    "type": "ui-text",
+    "z": "tab_guava",
+    "group": "g_now",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "溫度",
+    "format": "{{msg.payload}} °C",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#1f4d3a",
+    "wrapText": false,
+    "className": "",
+    "x": 630,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "t_hum",
+    "type": "ui-text",
+    "z": "tab_guava",
+    "group": "g_now",
+    "order": 4,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "濕度",
+    "format": "{{msg.payload}} %",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#1f4d3a",
+    "wrapText": false,
+    "className": "",
+    "x": 630,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "t_time",
+    "type": "ui-text",
+    "z": "tab_guava",
+    "group": "g_now",
+    "order": 5,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "資料時間",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#1f4d3a",
+    "wrapText": false,
+    "className": "",
+    "x": 640,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "t_lamp",
+    "type": "ui-text",
+    "z": "tab_guava",
+    "group": "g_lamp",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "綠光燈",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#1f4d3a",
+    "wrapText": false,
+    "className": "",
+    "x": 630,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "t_mode",
+    "type": "ui-text",
+    "z": "tab_guava",
+    "group": "g_lamp",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "模式",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#1f4d3a",
+    "wrapText": false,
+    "className": "",
+    "x": 630,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "ch_main",
+    "type": "ui-chart",
+    "z": "tab_guava",
+    "group": "g_chart",
+    "name": "",
+    "label": "環境光與土壤讀值",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisLabel": "讀值",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "1023",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 2,
+    "showLegend": true,
+    "removeOlder": "1",
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "300",
+    "colors": [
+      "#2f7a4f",
+      "#2f80ed",
+      "#ff7f0e",
+      "#2ca02c",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 12,
+    "height": 5,
+    "className": "",
+    "interpolation": "linear",
+    "x": 630,
+    "y": 320,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c2",
+    "type": "comment",
+    "z": "tab_guava",
+    "name": "② 手動控制：按鈕送指令給裝置",
+    "info": "",
+    "x": 190,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "btn_on",
+    "type": "ui-button",
+    "z": "tab_guava",
+    "group": "g_lamp",
+    "name": "",
+    "label": "開燈",
+    "order": 3,
+    "width": 2,
+    "height": 1,
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "#2f7a4f",
+    "className": "",
+    "icon": "lightbulb-on",
+    "iconPosition": "left",
+    "payload": "on",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "buttonColor": "#2f7a4f",
+    "textColor": "#ffffff",
+    "iconColor": "#ffffff",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 140,
+    "y": 440,
+    "wires": [
+      [
+        "mq_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "btn_off",
+    "type": "ui-button",
+    "z": "tab_guava",
+    "group": "g_lamp",
+    "name": "",
+    "label": "關燈",
+    "order": 4,
+    "width": 2,
+    "height": 1,
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "#4a5a51",
+    "className": "",
+    "icon": "lightbulb-off",
+    "iconPosition": "left",
+    "payload": "off",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "buttonColor": "#4a5a51",
+    "textColor": "#ffffff",
+    "iconColor": "#ffffff",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 140,
+    "y": 480,
+    "wires": [
+      [
+        "mq_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "btn_auto",
+    "type": "ui-button",
+    "z": "tab_guava",
+    "group": "g_lamp",
+    "name": "",
+    "label": "回到自動",
+    "order": 5,
+    "width": 2,
+    "height": 1,
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "#1f4d3a",
+    "className": "",
+    "icon": "autorenew",
+    "iconPosition": "left",
+    "payload": "auto",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "buttonColor": "#1f4d3a",
+    "textColor": "#ffffff",
+    "iconColor": "#ffffff",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 140,
+    "y": 520,
+    "wires": [
+      [
+        "mq_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "mq_cmd",
+    "type": "mqtt out",
+    "z": "tab_guava",
+    "name": "",
+    "topic": "guava7/cmd",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker1",
+    "x": 380,
+    "y": 480,
+    "wires": []
+  },
+  {
+    "id": "c3",
+    "type": "comment",
+    "z": "tab_guava",
+    "name": "③ 事件紀錄：顯示、通知、存成 CSV",
+    "info": "",
+    "x": 200,
+    "y": 580,
+    "wires": []
+  },
+  {
+    "id": "mq_event",
+    "type": "mqtt in",
+    "z": "tab_guava",
+    "name": "",
+    "topic": "guava7/event",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker1",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 640,
+    "wires": [
+      [
+        "fn_events",
+        "fn_notify",
+        "fn_csv"
+      ]
+    ]
+  },
+  {
+    "id": "fn_events",
+    "type": "function",
+    "z": "tab_guava",
+    "name": "整理事件表",
+    "func": "const names = { ON: \"開燈\", OFF: \"關燈\", FAULT: \"感測器異常\", RECOVER: \"恢復\", LAMP_FAULT: \"燈具異常\",\n                SOIL_DRY: \"缺水\", SOIL_OK: \"缺水解除\", AUTO: \"回到自動\" };\nlet list = context.get(\"list\") || [];\nconst e = msg.payload;\nlist.unshift({ time: e.time, type: names[e.type] || e.type, reason: e.reason });\nlist = list.slice(0, 30);                 // 只留最新 30 筆\ncontext.set(\"list\", list);\nmsg.payload = list;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 600,
+    "wires": [
+      [
+        "tb_event"
+      ]
+    ]
+  },
+  {
+    "id": "tb_event",
+    "type": "ui-table",
+    "z": "tab_guava",
+    "group": "g_event",
+    "name": "",
+    "label": "",
+    "order": 1,
+    "width": 12,
+    "height": 6,
+    "maxrows": "10",
+    "passthru": false,
+    "autocols": false,
+    "showSearch": false,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [
+      {
+        "title": "時間",
+        "key": "time",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      },
+      {
+        "title": "事件",
+        "key": "type",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      },
+      {
+        "title": "原因",
+        "key": "reason",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      }
+    ],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "x": 600,
+    "y": 600,
+    "wires": []
+  },
+  {
+    "id": "fn_notify",
+    "type": "function",
+    "z": "tab_guava",
+    "name": "重要事件跳通知",
+    "func": "const t = msg.payload.type;\nif ([\"SOIL_DRY\", \"LAMP_FAULT\", \"FAULT\"].includes(t)) {\n  msg.payload = \"⚠️ \" + msg.payload.time + \"  \" + msg.payload.reason;\n  return msg;\n}\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 640,
+    "wires": [
+      [
+        "ui_note",
+        "dbg_alert"
+      ]
+    ]
+  },
+  {
+    "id": "ui_note",
+    "type": "ui-notification",
+    "z": "tab_guava",
+    "ui": "ui_base",
+    "position": "top right",
+    "colorDefault": false,
+    "color": "#eb5757",
+    "displayTime": "8",
+    "showCountdown": true,
+    "outputs": 1,
+    "allowDismiss": true,
+    "dismissText": "知道了",
+    "allowConfirm": false,
+    "confirmText": "Confirm",
+    "raw": false,
+    "className": "",
+    "name": "",
+    "x": 620,
+    "y": 640,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "dbg_alert",
+    "type": "debug",
+    "z": "tab_guava",
+    "name": "（預留：之後可接其他通知）",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 640,
+    "y": 680,
+    "wires": []
+  },
+  {
+    "id": "fn_csv",
+    "type": "function",
+    "z": "tab_guava",
+    "name": "轉成 CSV 一行",
+    "func": "const e = msg.payload;\nconst clean = s => String(s).replace(/,/g, \"，\");\nmsg.payload = [e.time, e.type, clean(e.reason)].join(\",\");\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 720,
+    "wires": [
+      [
+        "file_csv"
+      ]
+    ]
+  },
+  {
+    "id": "file_csv",
+    "type": "file",
+    "z": "tab_guava",
+    "name": "存到 guava_events.csv",
+    "filename": "guava_events.csv",
+    "filenameType": "str",
+    "appendNewline": true,
+    "createDir": false,
+    "overwriteFile": "false",
+    "encoding": "utf8",
+    "x": 620,
+    "y": 720,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c4",
+    "type": "comment",
+    "z": "tab_guava",
+    "name": "④ 日落比對：裝置算的日落 vs 氣象署 A-B0062-001",
+    "info": "",
+    "x": 240,
+    "y": 800,
+    "wires": []
+  },
+  {
+    "id": "mq_sun",
+    "type": "mqtt in",
+    "z": "tab_guava",
+    "name": "",
+    "topic": "guava7/sun",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker1",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 860,
+    "wires": [
+      [
+        "fn_url"
+      ]
+    ]
+  },
+  {
+    "id": "fn_url",
+    "type": "function",
+    "z": "tab_guava",
+    "name": "組氣象署網址（填授權碼）",
+    "func": "// ★ 把下面的字換成你們的氣象署授權碼（上傳 GitHub 前記得刪掉）\nconst KEY = \"請填入氣象署授權碼\";\nconst COUNTY = \"屏東縣\";\n\nconst d = msg.payload;                 // {date, sunrise, sunset}\nmsg.device = d;\nmsg.url = \"https://opendata.cwa.gov.tw/api/v1/rest/datastore/A-B0062-001\"\n        + \"?Authorization=\" + encodeURIComponent(KEY)\n        + \"&format=JSON\"\n        + \"&CountyName=\" + encodeURIComponent(COUNTY)\n        + \"&Date=\" + d.date;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 860,
+    "wires": [
+      [
+        "http_cwa"
+      ]
+    ]
+  },
+  {
+    "id": "http_cwa",
+    "type": "http request",
+    "z": "tab_guava",
+    "name": "查詢氣象署",
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 570,
+    "y": 860,
+    "wires": [
+      [
+        "fn_cmp"
+      ]
+    ]
+  },
+  {
+    "id": "fn_cmp",
+    "type": "function",
+    "z": "tab_guava",
+    "name": "比對日落時間",
+    "func": "// 從氣象署回傳的資料裡找出那一天的日落時間\nconst dev = msg.device;\nlet cwa = null;\nfunction walk(o) {\n  if (!o || typeof o !== \"object\" || cwa) return;\n  if (o.Date === dev.date && o.SunSetTime) { cwa = o; return; }\n  for (const k in o) walk(o[k]);\n}\nwalk(msg.payload);\nif (!cwa) {\n  node.warn(\"找不到氣象署 \" + dev.date + \" 的資料，請檢查授權碼或日期\");\n  node.status({ fill: \"red\", shape: \"ring\", text: \"查無資料\" });\n  return null;\n}\nconst toMin = t => { const [h, m] = t.split(\":\").map(Number); return h * 60 + m; };\nconst diff = toMin(dev.sunset) - toMin(cwa.SunSetTime);\nnode.status({ fill: \"green\", shape: \"dot\", text: dev.date + \" 差 \" + diff + \" 分\" });\n\nlet rows = context.get(\"rows\") || [];\nrows = rows.filter(r => r.date !== dev.date);\nrows.unshift({ date: dev.date, device: dev.sunset, cwa: cwa.SunSetTime,\n               diff: (diff > 0 ? \"+\" : \"\") + diff + \" 分\", dusk: cwa.EndCivilTwilightTime || \"\" });\nrows = rows.slice(0, 14);\ncontext.set(\"rows\", rows);\nreturn [{ payload: rows }, { payload: [dev.date, dev.sunset, cwa.SunSetTime, diff].join(\",\") }];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 770,
+    "y": 860,
+    "wires": [
+      [
+        "tb_sun"
+      ],
+      [
+        "file_sun"
+      ]
+    ]
+  },
+  {
+    "id": "tb_sun",
+    "type": "ui-table",
+    "z": "tab_guava",
+    "group": "g_sun",
+    "name": "",
+    "label": "",
+    "order": 1,
+    "width": 12,
+    "height": 4,
+    "maxrows": "7",
+    "passthru": false,
+    "autocols": false,
+    "showSearch": false,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [
+      {
+        "title": "日期",
+        "key": "date",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      },
+      {
+        "title": "程式計算日落",
+        "key": "device",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      },
+      {
+        "title": "氣象署日沒",
+        "key": "cwa",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      },
+      {
+        "title": "差值",
+        "key": "diff",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      },
+      {
+        "title": "氣象署民用暮光終",
+        "key": "dusk",
+        "keyType": "key",
+        "type": "text",
+        "width": ""
+      }
+    ],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "x": 980,
+    "y": 840,
+    "wires": []
+  },
+  {
+    "id": "file_sun",
+    "type": "file",
+    "z": "tab_guava",
+    "name": "存到 sunset_compare.csv",
+    "filename": "sunset_compare.csv",
+    "filenameType": "str",
+    "appendNewline": true,
+    "createDir": false,
+    "overwriteFile": "false",
+    "encoding": "utf8",
+    "x": 1010,
+    "y": 880,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c5",
+    "type": "comment",
+    "z": "tab_guava",
+    "name": "⑤ 測試用：還沒接裝置也能先看儀表板（按左邊的方塊）",
+    "info": "",
+    "x": 260,
+    "y": 960,
+    "wires": []
+  },
+  {
+    "id": "inj_sensor",
+    "type": "inject",
+    "z": "tab_guava",
+    "name": "測試：假的感測資料",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"time\":\"2026-12-24 17:40\",\"light\":860,\"lamp_light\":350,\"soil\":620,\"temp\":24.5,\"hum\":72,\"lamp\":true,\"mode\":\"AUTO\"}",
+    "payloadType": "json",
+    "x": 170,
+    "y": 1020,
+    "wires": [
+      [
+        "mq_test_sensor"
+      ]
+    ]
+  },
+  {
+    "id": "mq_test_sensor",
+    "type": "mqtt out",
+    "z": "tab_guava",
+    "name": "",
+    "topic": "guava7/sensor",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker1",
+    "x": 430,
+    "y": 1020,
+    "wires": []
+  },
+  {
+    "id": "inj_event",
+    "type": "inject",
+    "z": "tab_guava",
+    "name": "測試：假的缺水事件",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"time\":\"2026-12-24 08:32\",\"type\":\"SOIL_DRY\",\"reason\":\"土壤讀值924，請澆水\"}",
+    "payloadType": "json",
+    "x": 170,
+    "y": 1060,
+    "wires": [
+      [
+        "mq_test_event"
+      ]
+    ]
+  },
+  {
+    "id": "mq_test_event",
+    "type": "mqtt out",
+    "z": "tab_guava",
+    "name": "",
+    "topic": "guava7/event",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker1",
+    "x": 430,
+    "y": 1060,
+    "wires": []
+  },
+  {
+    "id": "inj_sun",
+    "type": "inject",
+    "z": "tab_guava",
+    "name": "測試：12/24 日落比對",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"date\":\"2026-12-24\",\"sunrise\":\"06:35\",\"sunset\":\"17:19\"}",
+    "payloadType": "json",
+    "x": 170,
+    "y": 1100,
+    "wires": [
+      [
+        "mq_test_sun"
+      ]
+    ]
+  },
+  {
+    "id": "mq_test_sun",
+    "type": "mqtt out",
+    "z": "tab_guava",
+    "name": "",
+    "topic": "guava7/sun",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker1",
+    "x": 420,
+    "y": 1100,
+    "wires": []
+  }
+]

@@ -1,0 +1,5 @@
+Adafruit NeoPixel
+DHT sensor library
+Adafruit Unified Sensor
+U8g2
+PubSubClient

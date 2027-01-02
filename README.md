@@ -18,6 +18,20 @@
 | R8 | Node-RED 儀表板 | 即時值、歷史曲線、按鈕、事件表、日落比對表 |
 | A1 | 土壤濕度連動 | 讀值 > 900 缺水提醒，< 850 解除 |
 
+## 軟體流程
+
+![軟體流程圖](docs/flowchart_horizontal.png)
+
+## 儀表板與 MQTT 傳輸
+
+![儀表板畫面](docs/dashboard.png)
+
+以 HiveMQ 網頁用戶端訂閱 `guava7/#`，可看到 Wokwi 模擬時 Pico W 發佈的即時訊息：
+
+![MQTT 傳輸畫面](docs/mqtt_test.png)
+
+Wokwi 模擬專案：https://wokwi.com/projects/484206318454713345
+
 ## 硬體與接線
 
 | 元件 | 接腳（Grove Shield） |
